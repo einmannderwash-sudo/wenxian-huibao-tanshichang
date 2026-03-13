@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>碳市场建设与企业要素错配：理论机制与中国经验</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            z-index: 0;
+            visibility: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            z-index: 10;
+            visibility: visible;
+        }
+
+        .nav-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background-color: #f1f5f9;
+            color: #2563eb;
+        }
+
+        .nav-item.active {
+            border-left-color: #2563eb;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .nav-parent {
+            font-weight: 700;
+            color: #475569;
+            pointer-events: none;
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding-left: 1.5rem;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .elegant-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .content-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .content-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 20px;
+        }
+
+        /* PDF Viewer Styles */
+        .pdf-viewer {
+            background-color: #e2e8f0;
+        }
+
+        .pdf-page {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body class="w-full h-screen flex">
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="w-64 h-full glass-panel flex flex-col flex-shrink-0 z-20 border-r border-slate-200">
+        <div class="px-6 py-6 border-b border-slate-200 flex-shrink-0">
+            <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider leading-relaxed">碳市场建设与<br>企业要素错配</h2>
+            <p class="text-xs text-slate-500 mt-2">汇报材料</p>
+        </div>
+
+        <nav id="nav-menu" class="flex flex-col py-4 gap-1 flex-grow overflow-y-auto content-scroll">
+            <!-- Javascript will populate this -->
+        </nav>
+
+        <div class="p-6 text-xs text-slate-400 border-t border-slate-200 flex-shrink-0">
+            <p>使用 ← → 键切换幻灯片</p>
+            <p class="mt-1">空间键前往下一页</p>
+        </div>
+    </aside>
+
+    <!-- Main Slide Container -->
+    <main class="relative flex-grow h-full overflow-hidden bg-white">
+
+        <!-- Controls overlay -->
+        <div class="absolute bottom-6 right-8 z-30 flex gap-3">
+            <button id="prevBtn"
+                class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-blue-600 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+            </button>
+            <button id="nextBtn"
+                class="p-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="slides-wrapper" class="w-full h-full relative">
+            <!-- Slides will be inserted here -->
+        </div>
+    </main>
+
+    <script>
+        // Helper to generate pdf images
+        function getPdfHtml(startPage, endPage, title) {
+            let imgs = '';
+            for (let i = startPage; i <= endPage; i++) {
+                imgs += `<img src="./assets/pages/page_${i}.png" class="pdf-page bg-white" alt="Page ${i}">`;
+            }
+            return `
+                <div class="w-1/2 h-full flex flex-col border-l border-slate-200 bg-slate-100 shadow-inner">
+                    <div class="bg-slate-200 py-2 px-4 shadow-sm z-10 flex-shrink-0 flex justify-between items-center text-xs text-slate-600 font-bold border-b border-slate-300">
+                        <span>📄 论文原稿：${title}</span>
+                        <span class="font-normal">滑动阅读 (P${startPage}-P${endPage})</span>
+                    </div>
+                    <div class="flex-grow overflow-y-auto content-scroll p-4 pdf-viewer">
+                        ${imgs}
+                    </div>
+                </div>
+            `;
+        }
+
+        const slidesData = [
+            {
+                sectionId: 'title',
+                sectionName: '封面',
+                content: `
+                    <div class="h-full flex flex-col items-center justify-center text-center px-12 relative overflow-hidden">
+                        <div class="absolute inset-0 z-0 opacity-5" style="background-image: radial-gradient(#2563eb 1px, transparent 1px); background-size: 20px 20px;"></div>
+                        <div class="z-10 max-w-4xl">
+                            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 leading-tight mb-8">碳市场建设与企业要素错配：<br><span class="text-blue-600">理论机制与中国经验</span></h1>
+                            <div class="h-1 w-24 bg-blue-600 mx-auto rounded mb-8"></div>
+                            <p class="text-xl text-slate-600 mb-2 font-medium">李 鹏 (中国社会科学院工业经济研究所)</p>
+                            <p class="text-lg text-slate-500 mb-12">汇报人：<span class="font-bold text-slate-700">陈怡郎</span></p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left mt-8">
+                                <div class="bg-white p-6 rounded-xl elegant-shadow border border-slate-100">
+                                    <h3 class="font-bold text-blue-600 mb-2">核心议题</h3>
+                                    <p class="text-sm text-slate-600">碳排放权交易政策如何影响企业内部的劳动力和资本配置效率。</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl elegant-shadow border border-slate-100">
+                                    <h3 class="font-bold text-blue-600 mb-2">主要发现</h3>
+                                    <p class="text-sm text-slate-600">显著降低了受规制企业内部的劳动力和资本错配水平，提高整体效率。</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-xl elegant-shadow border border-slate-100">
+                                    <h3 class="font-bold text-blue-600 mb-2">影响机制</h3>
+                                    <p class="text-sm text-slate-600">降低垄断势力、促进绿色技术创新、引导要素再配置结构优化。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                sectionId: 'intro',
+                sectionName: '一 引言',
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 p-10 lg:p-14 flex flex-col content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-8 flex-shrink-0">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">01</div>
+                                <h2 class="text-3xl font-bold text-slate-800">研究背景与引言</h2>
+                            </div>
+                            
+                            <div class="space-y-6">
+                                <div class="border-l-4 border-blue-500 pl-6 py-2">
+                                    <h3 class="text-xl font-semibold text-slate-800 mb-2">宏观背景："3060" 目标</h3>
+                                    <p class="text-slate-600 leading-relaxed text-md">中国承诺力争<span class="bg-yellow-200 px-1 rounded font-bold">2030年前实现碳达峰、2060年前实现碳中和</span>。随着“双碳”战略的纵深推进，<span class="bg-yellow-200 px-1 rounded font-bold">碳排放权交易制度</span>（简称碳市场）作为中国利用市场机制控制和减少温室气体排放的核心政策工具，不仅是实现绿色低碳转型的重要支撑，更深刻影响着微观企业的发展轨迹。</p>
+                                </div>
+                                <div class="border-l-4 border-emerald-500 pl-6 py-2">
+                                    <h3 class="text-xl font-semibold text-slate-800 mb-2">配置效率问题</h3>
+                                    <p class="text-slate-600 leading-relaxed text-md"><span class="bg-yellow-200 px-1 rounded font-bold">要素配置效率低</span>是中国经济面临的系统性问题，导致严重的产出损失。不仅存在广泛的企业间错配，<span class="bg-yellow-200 px-1 rounded font-bold">企业内部的要素错配</span>（如劳动力冗余、资本闲置与信贷约束并存）同样尤为突出。研究表明，如果消除中国制造业的要素错配，可使总全要素生产率大幅提高。</p>
+                                </div>
+                                <div class="border-l-4 border-indigo-500 pl-6 py-2">
+                                    <h3 class="text-xl font-semibold text-slate-800 mb-2">研究缺口</h3>
+                                    <p class="text-slate-600 leading-relaxed text-md">现有文献多聚焦于碳市场的<span class="bg-yellow-200 px-1 rounded font-bold">减排效果（环境绩效）</span>或其对<span class="bg-yellow-200 px-1 rounded font-bold">绿色技术创新</span>的诱发机制（波特假说）。然而，较少有文献从微观的<span class="bg-yellow-200 px-1 rounded font-bold">要素配置视角</span>评估其深远的经济影响。特别是对直接决定企业竞争力的<span class="bg-yellow-200 px-1 rounded font-bold">企业内部要素错配</span>缺乏系统性的因果效应和机制检验。</p>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl p-6 elegant-shadow border border-slate-100 mt-6 relative overflow-hidden">
+                                     <h3 class="text-lg font-bold text-slate-800 mb-4 z-10 relative">核心研究问题</h3>
+                                     <ul class="list-disc pl-5 text-sm text-slate-700 space-y-2 z-10 relative">
+                                        <li><span class="bg-yellow-200 px-1 rounded font-bold font-semibold">碳排放权交易政策能否有效改善</span>、以及如何改善<span class="bg-yellow-200 px-1 rounded font-bold font-semibold">企业内部的要素错配</span>（包括资本错配和劳动力错配）？其微观层面的理论传导机制（如垄断势力、技术创新等）究竟是什么？</li>
+                                        <li>在不同所有制、不同初始错配程度下，这种影响是否存在异质性？更重要的是，<span class="bg-yellow-200 px-1 rounded font-bold font-semibold">不同的市场设计（如配额核算方法、交易活跃度）</span>对政策红利的释放有何差异？</li>
+                                     </ul>
+                                </div>
+                            </div>
+                        </div>
+                        ${getPdfHtml(1, 4, "一 引言 / 核心问题提出")}
+                    </div>
+                `
+            },
+            {
+                sectionId: 'lit_review',
+                sectionName: '二 相关研究进展',
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 p-10 lg:p-14 flex flex-col content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-8 flex-shrink-0">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">02</div>
+                                <h2 class="text-3xl font-bold text-slate-800">相关研究进展</h2>
+                            </div>
+                            
+                            <div class="space-y-6">
+                                <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-100 border-l-4 border-indigo-500">
+                                    <h4 class="font-bold text-lg mb-2">文献脉络一：碳市场政策的影响</h4>
+                                    <p class="text-sm text-slate-600">既有研究多聚焦于宏观层面的减排效应（Porter假说）及对企业<span class="bg-yellow-200 px-1 rounded font-bold">绿色技术创新</span>的直接拉动。部分研究明确指出环境规制带来了<span class="bg-yellow-200 px-1 rounded font-bold">合规成本效应与创新补偿效应</span>之间的动态权衡，但在其最终是否能真实促进要素配置效率提升方面，学界尚未形成一致定论。</p>
+                                </div>
+                                <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-100 border-l-4 border-teal-500">
+                                    <h4 class="font-bold text-lg mb-2">文献脉络二：要素配置效率驱动力</h4>
+                                    <p class="text-sm text-slate-600">宏观经济学与产业组织理论已充分证明，消除<span class="bg-yellow-200 px-1 rounded font-bold">资本和劳动力错配能极大提升（TFP）</span>。然而，在微观企业内部（而非宏观加总），如何精确测度要素投入间的配置损耗及其影响，这一前沿视角还很少被环境经济学（特别是碳交易政策评估）文献所吸收结合。</p>
+                                </div>
+                                <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-100 border-l-4 border-blue-500">
+                                    <h4 class="font-bold text-lg mb-2">文献脉络三：环境政策与要素再分配</h4>
+                                    <p class="text-sm text-slate-600">传统的行政命令型环境规制（如“双控”指令）主要表现为对淘汰落后产能的外部强制力（即<span class="bg-yellow-200 px-1 rounded font-bold">企业间的再分配效应</span>）。相比之下，“碳市场”作为价格主导的<span class="bg-yellow-200 px-1 rounded font-bold">市场型工具</span>，能否引发深层次的企业内部要素流动重组与优化，该领域的考察尚十分薄弱。</p>
+                                </div>
+                                <p class="text-slate-500 text-sm mt-8 border-t pt-4">👉 原文包含详细的文献梳理与理论评述，请在右侧滑动阅读原文。</p>
+                            </div>
+                        </div>
+                        ${getPdfHtml(4, 7, "二 相关研究进展")}
+                    </div>
+                `
+            },
+            {
+                sectionId: 'theory',
+                sectionName: '三 理论模型构建',
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 p-10 lg:p-14 flex flex-col content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-4 flex-shrink-0">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">03</div>
+                                <h2 class="text-3xl font-bold text-slate-800">理论模型构建</h2>
+                            </div>
+                            <p class="text-slate-500 text-sm mb-8 flex-shrink-0">构建微观企业在垄断竞争市场和要素扭曲下的生产决策模型。</p>
+                            
+                            <div class="space-y-6">
+                                <div class="border-t-4 border-blue-500 bg-white p-6 shadow-md rounded-b-lg">
+                                    <h3 class="font-bold text-lg mb-3">模型框架核心设定</h3>
+                                    <ul class="list-disc pl-5 text-sm space-y-2 text-slate-600">
+                                        <li><strong>生产函数：</strong>设定包含多重结构化投入要素（<span class="bg-yellow-200 px-1 rounded font-bold">普通资本、劳动、不可替代能源</span>等）的非完全替代嵌套型（CES）生产函数。</li>
+                                        <li><strong>市场结构：</strong>基于<span class="bg-yellow-200 px-1 rounded font-bold">异质性企业</span>的垄断竞争市场设定（Melitz，2003），企业面临向下倾斜的需求曲线，拥有基于产品差异化的定价加成能力（<span class="bg-yellow-200 px-1 rounded font-bold">Markup与Market Power</span>）。</li>
+                                        <li><strong>要素摩擦：</strong>现实中存在要素市场摩擦：如<span class="bg-yellow-200 px-1 rounded font-bold">金融信贷的抵押物配给约束</span>导致资本非最优，以及解雇保护与培训带来的<span class="bg-yellow-200 px-1 rounded font-bold">劳动力调整的二次项沉没成本</span>。</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="border-t-4 border-indigo-500 bg-white p-6 shadow-md rounded-b-lg">
+                                    <h3 class="font-bold text-lg mb-3">理论推导结论与假说</h3>
+                                    <p class="text-sm text-slate-700 bg-slate-50 p-3 rounded mb-3">模型推导证明，<span class="bg-yellow-200 px-1 rounded font-bold">碳排放配额成本这一内生化价格信号</span>，能够穿透进企业利润最大化的一阶条件，直接改变各要素投入的相对边际收益率，从而影响企业要素配置均衡。</p>
+                                    <ul class="space-y-3">
+                                        <li class="bg-blue-50 p-3 rounded-lg text-sm text-blue-800 border-l-2 border-blue-600">
+                                            <strong>命题 1：</strong>环境规制成本抬高了低效高碳企业的盈亏平衡阈值，迫使其退出市场，从而提高了行业的平均生产率和市场竞争程度。竞争引发的<span class="bg-yellow-200 px-1 rounded font-bold">垄断势力(Markup)被动下降</span>，客观上大幅削弱了因定价过高带来的规模压抑，从而有效纠正了<span class="bg-yellow-200 px-1 rounded font-bold">劳动力与资本的总体投入不足（向下扭曲）</span>。
+                                        </li>
+                                        <li class="bg-blue-50 p-3 rounded-lg text-sm text-blue-800 border-l-2 border-blue-600">
+                                            <strong>命题 2 & 3：</strong>环境规制的<span class="bg-yellow-200 px-1 rounded font-bold">“倒逼效应”与碳资产的现金流激励</span>，促使企业主动增加长期研发投入（绿色技术创新）。这一过程产生了正向外部性，加速了清洁资产的重置，并利用市场套利机制实现了行业内<span class="bg-yellow-200 px-1 rounded font-bold">边际减排成本的充分均等化</span>，最终在全局范围内极大优化了非意愿的闲置要素错配。
+                                        </li>
+                                    </ul>
+                                </div>
+                                <p class="text-slate-500 text-xs mt-4">👉 右侧提供详尽的数理推导过程及命题证明。</p>
+                            </div>
+                        </div>
+                        ${getPdfHtml(7, 15, "三 理论模型构建")}
+                    </div>
+                `
+            },
+            {
+                sectionId: 'empirical',
+                sectionName: '四 经验分析策略',
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 p-10 lg:p-14 flex flex-col content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-8 flex-shrink-0">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">04</div>
+                                <h2 class="text-3xl font-bold text-slate-800">经验分析识别策略</h2>
+                            </div>
+                            
+                            <div class="space-y-6">
+                                <div class="bg-white rounded-xl shadow border border-slate-100 p-6">
+                                    <h3 class="text-xl font-semibold mb-4 text-slate-800">1. 数据与样本选取</h3>
+                                    <ul class="list-disc pl-5 space-y-2 text-slate-700 text-sm">
+                                        <li><strong>时间维度:</strong> <span class="bg-yellow-200 px-1 rounded font-bold">2008-2022年</span> 中国A股非金融类上市公司的面板微观数据，剔除ST与缺失样本。</li>
+                                        <li><strong>准自然实验:</strong> 将中国自2013年起，以<span class="bg-yellow-200 px-1 rounded font-bold">北京、天津、上海、广东、深圳、湖北及重庆等八省市</span>陆续启动运营的分阶段碳排放权交易试点，作为关键的<span class="bg-yellow-200 px-1 rounded font-bold">外生政策冲击（准自然实验）</span>。</li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-indigo-50 rounded-xl p-6 border border-indigo-100">
+                                    <h3 class="text-xl font-semibold mb-4 text-indigo-900">2. 计量模型设计 (DDD)</h3>
+                                    <div class="bg-white p-4 rounded-lg shadow-sm text-center font-serif text-sm text-slate-800 border border-slate-200 mb-4">
+                                        Mis_j<sub>ict</sub> = α<sub>0</sub> + α<sub>1</sub> (Treat<sub>i</sub> × Post<sub>t</sub> × Pilot<sub>c</sub>) <br>+ βX<sub>ict</sub> + μ<sub>i</sub> + η<sub>t</sub> + λ<sub>c</sub> + ε<sub>ict</sub>
+                                    </div>
+                                    <p class="text-indigo-800 text-sm leading-relaxed">
+                                        因传统双重差分可能具有区域经济周期趋势偏差，本文特采用<span class="bg-yellow-200 px-1 rounded font-bold">严谨的三重差分模型(DDD)</span>。通过构建以<strong>①试点地区涵盖受规制高碳行业</strong>（如电力、钢铁、水泥）为处理组，巧妙比较<strong>②试点地区的非规制行业</strong>、以和<strong>③非试点地区全行业公司</strong>这三方面组别的演进轨迹，干净地识别出政策净效应。模型极其严格地吸收了多维高阶高维面板固定效应（行业-城市联立效应、行业-年份时变效应、城市-年份经济波动效应等）。
+                                    </p>
+                                </div>
+                                
+                                <div class="bg-white rounded-xl shadow border border-slate-100 p-6">
+                                    <h3 class="text-xl font-semibold mb-2 text-slate-800">3. 变量测度机制</h3>
+                                    <p class="text-sm text-slate-600">
+                                        <strong>被解释变量：</strong>核心被解释变量：微观层面测量<span class="bg-yellow-200 px-1 rounded font-bold">劳动力内部绝对错配幅度 (Mis_l)</span>和<span class="bg-yellow-200 px-1 rounded font-bold">资本内部绝对错配幅度 (Mis_k)</span>。这采用了结构化方程推导的<span class="bg-yellow-200 px-1 rounded font-bold">边际产出（MRP）与边际成本的偏离度绝对值</span>来动态核算，值越小代表资源适配效率越高。<br>
+                                        <strong>控制变量：</strong>企业规模、资产负债率、政府补贴、托宾Q值等。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        ${getPdfHtml(15, 17, "四 经验分析与识别策略")}
+                    </div>
+                `
+            },
+            {
+                isParent: true,
+                sectionName: '五 回归结果及分析',
+            },
+            {
+                sectionId: 'results_1',
+                sectionName: '1. 基准回归与稳健性',
+                isChild: true,
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 flex flex-col p-10 lg:p-14 content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">05</div>
+                                <h2 class="text-3xl font-bold text-slate-800">基准回归与稳健性检验</h2>
+                            </div>
+                            
+                            <div class="space-y-6">
+                                <div class="bg-green-50 rounded-xl p-6 border-l-4 border-green-500">
+                                    <h3 class="text-lg font-bold text-green-800 mb-2">基准结论 (表1)</h3>
+                                    <p class="text-slate-700 text-sm">纳入极其强固的多重交互固定效应之后，交叉乘积项核心实证结果（如表1列(1)至列(4)）稳定显示：碳排放权交易政策极其<span class="bg-yellow-200 px-1 rounded font-bold text-green-700">显著地大幅降低了</span>受规制高耗能企业内部深层的<span class="bg-yellow-200 px-1 rounded font-bold font-bold">劳动力错配指数(Mis_l)</span>和相应的<span class="bg-yellow-200 px-1 rounded font-bold font-bold">资本要素错配水平(Mis_k)</span>。这表明用市场化红利手段代替行政命令的顶层设计起到了盘活存量、激浊扬清的决定性改善作用。</p>
+                                </div>
+                                
+                                <div>
+                                    <h3 class="text-xl font-bold text-slate-800 mb-3 border-b pb-2">稳健性检验</h3>
+                                    <div class="space-y-4">
+                                        <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100 relative">
+                                            <span class="absolute right-2 top-2 text-xs bg-slate-200 px-2 rounded text-slate-600">表2</span>
+                                            <h4 class="font-bold text-sm text-slate-800">PSM倾向得分匹配</h4>
+                                            <p class="text-xs text-slate-600 mt-1">为缓解试点选择并非绝对随机分配，而是部分受经济发展和历史能耗规模可能产生的<span class="bg-yellow-200 px-1 rounded font-bold">样本自选择偏误及反向互为因果</span>，通过卡钳进行1:1最近邻及核匹配（核算得分均衡）。重新运行基准模型及绘制共势趋势核查表明，前置偏误无法推翻核心系数显著性。</p>
+                                        </div>
+                                        <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100 relative">
+                                            <span class="absolute right-2 top-2 text-xs bg-slate-200 px-2 rounded text-slate-600">表3</span>
+                                            <h4 class="font-bold text-sm text-slate-800">更换聚类层级</h4>
+                                            <p class="text-xs text-slate-600 mt-1">针对政策属地性质所潜在引申的时空同群集聚效应风险，将传统层面聚类的稳健标准误<span class="bg-yellow-200 px-1 rounded font-bold">提升至更粗颗粒度（“城市-年份”、“省份-行业”）层面进行严苛聚类测试</span>，借以切断截面序列相关误差项构成的统计推断干扰。</p>
+                                        </div>
+                                        <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100 relative">
+                                            <span class="absolute right-2 top-2 text-xs bg-slate-200 px-2 rounded text-slate-600">表4, 表5</span>
+                                            <h4 class="font-bold text-sm text-slate-800">其他测试</h4>
+                                            <p class="text-xs text-slate-600 mt-1"><span class="bg-yellow-200 px-1 rounded font-bold">排他性冲击排雷与动态趋势拟合</span>：排除了各试点省份涵盖行业目录不一致带来的自包含陷阱；安慰剂平行预检验（Event Study）以及替换不同宏观测度变量方式等多种严谨测试均佐证该基准判定坚如磐石。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${getPdfHtml(17, 21, "五 基准回归与稳健性检验")}
+                    </div>
+                `
+            },
+            {
+                sectionId: 'results_2',
+                sectionName: '2. 机制检验',
+                isChild: true,
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 flex flex-col p-10 lg:p-14 content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">05</div>
+                                <h2 class="text-3xl font-bold text-slate-800">机制检验：探寻政策黑箱</h2>
+                            </div>
+                            
+                            <p class="text-slate-600 mb-6 bg-slate-50 p-4 rounded-lg border border-slate-100">基于理论模型的推导，本文通过中介与调节机制检验，验证了碳市场优化内部要素配置的三个核心传导路径：</p>
+
+                            <div class="space-y-5">
+                                <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-indigo-400">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="font-bold text-md text-slate-800">1. 要素市场垄断势力机制</h4>
+                                        <span class="text-xs font-bold text-indigo-500 bg-indigo-50 px-2 py-1 rounded">表 6</span>
+                                    </div>
+                                    <p class="text-slate-600 text-sm">政策作为一道达尔文式的竞争机制在发力：额外加载的碳资产成本负担迫使冗散的过剩落后产能加速出清退市，打破僵局，促使既有行业的存续市场集中度和进入壁垒下移。实证显示<span class="bg-yellow-200 px-1 rounded font-bold">勒纳指数(Lerner/Markup)被明显侵蚀削弱</span>。这种<span class="bg-yellow-200 px-1 rounded font-bold">反向打破“护城河”的垄断势力削减</span>，使得原先倚仗虚高溢价而畸形膨胀的在位企业被迫主动收缩和削平了因冗兵冗政带来的沉余错配。</p>
+                                </div>
+                                <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-green-500">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="font-bold text-md text-slate-800">2. 创新补偿与边际成本均等化</h4>
+                                        <span class="text-xs font-bold text-green-500 bg-green-50 px-2 py-1 rounded">表 7</span>
+                                    </div>
+                                    <p class="text-slate-600 text-sm">碳配额价格与履约压力，强烈正向刺激并激励了具有深远长效性质的企业主体<span class="bg-yellow-200 px-1 rounded font-bold">实质性底层绿色技术创新（以低碳专利申请数量作为外壳测定指征）</span>。在此“波特假说突破”下，创新红利辐射溢出效应及市场内无界流动的交易机制，强力拉平弥合了不同企业由于固有异质禀赋带来的边际减排机会成本断带，全面推动跨期技术与投入要素的边际回报加速收敛趋同（即减配改善的内核）。</p>
+                                </div>
+                                <div class="bg-white p-5 rounded-lg shadow-sm border-l-4 border-orange-400">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="font-bold text-md text-slate-800">3. 要素投入组合优化与再配置</h4>
+                                        <span class="text-xs font-bold text-orange-500 bg-orange-50 px-2 py-1 rounded">表 8</span>
+                                    </div>
+                                    <p class="text-slate-600 text-sm">政策绝不仅仅满足于总量的紧缩，而是展现出了精妙内化的结构<span class="bg-yellow-200 px-1 rounded font-bold">“存量转换器”</span>作用。实证模型验证发现：资本与高技能劳动力不可阻挡地由传统高污染、高固结率及低附加值部门，如虹吸般大举跨向那些生产流转率更高、碳效更清洁的新质生产力先锋部门。它雄辩地证明了政策确实触发了<span class="bg-yellow-200 px-1 rounded font-bold">微观要素资产负债表与投入要素阵理结构的“洗绿”清洁化重塑式升级</span>。</p>
+                                </div>
+                            </div>
+                        </div>
+                        ${getPdfHtml(22, 25, "五 机制检验探究")}
+                    </div>
+                `
+            },
+            {
+                isParent: true,
+                sectionName: '六 异质性分析',
+            },
+            {
+                sectionId: 'heterogeneity_1',
+                sectionName: '异质性分析 (表9，表10等)',
+                isChild: true,
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 flex flex-col p-10 lg:p-14 content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">06</div>
+                                <h2 class="text-3xl font-bold text-slate-800">多维异质性探讨</h2>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 gap-6">
+                                <div class="bg-white border-t-4 border-blue-500 rounded-xl p-6 shadow border border-slate-100">
+                                    <h3 class="text-lg font-bold text-slate-800 mb-3 border-b pb-2">企业微观异质性</h3>
+                                    <ul class="space-y-3">
+                                        <li>
+                                            <h4 class="text-sm font-bold text-slate-700">所有制差异</h4>
+                                            <p class="text-xs text-slate-600">剖析发现：相较于轻装上阵的非国有企业，<span class="bg-yellow-200 px-1 rounded font-bold">肩负着沉甸甸历史包裹、保就业双重目标且先天承受严苛冗员“体制性软预算”的国有企业</span>在面临碳政策倒逼时，其原本淤塞僵化的庞大人员盘口及配置扭曲反而获得了幅度最烈、也最具统计显著性的“脱颖而出”释放式纠偏效应。</p>
+                                        </li>
+                                        <li>
+                                            <h4 class="text-sm font-bold text-slate-700">初始错配水平靶向纠正</h4>
+                                            <p class="text-xs text-slate-600">碳政策绝非无差别的“一刀切”。按事发横截面做初始错配严重程度划分发现：它体现出了非凡的<span class="bg-yellow-200 px-1 rounded font-bold">“精准靶向治疗疗效”</span>。针对处于分布长尾端、政策前基盘效率极其糟糕低迷、要素沉淀积重难返的“病娇”企业群体，碳市场的“休克手术”触发了翻倍的反弹整饬力度，改善幅度呈现高度的不对称增幅。</p>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="bg-white border-t-4 border-indigo-500 rounded-xl p-6 shadow border border-slate-100">
+                                    <h3 class="text-lg font-bold text-slate-800 mb-3 border-b pb-2">宏观设计异质性</h3>
+                                    <ul class="space-y-3">
+                                        <li>
+                                            <h4 class="text-sm font-bold text-slate-700">市场限额与交易机制(表9)</h4>
+                                            <p class="text-xs text-slate-600">在剥离简单的顶层总量红线（即一期行政限额）作用后，数据极深度暗示：<span class="bg-yellow-200 px-1 rounded font-bold">真正触及微观企业财务与资产腾挪灵魂的，是二级交易池的高频“换手率”（Market Liquidity）</span>。碳信用流转越通顺、变现交易纵深越充盈充沛的市场层级机制及区域制度里，要素资源所乘附激发的变轨脱困红利与重新有效结聚流转的效能即成倍地喷薄释放。</p>
+                                        </li>
+                                        <li>
+                                            <h4 class="text-sm font-bold text-slate-700">配额核算机制(表10)</h4>
+                                            <p class="text-xs text-slate-600">就配额拨付规则这一核心分配制度而言：在中国第一阶段深浅不一的各试点里，由于当前绝多数倚仗挂钩既往足迹的<span class="bg-yellow-200 px-1 rounded font-bold">历史源祖排放预算法（Grandfathering）</span>，其带来的相对稳固缓冲与温和可平滑演替式的制度强政策微调预期，极大地呵护与促成了实体企业敢于横跨漫长时间周期的远期战略资产稳重平配。相对而言，激烈追求全行业单一极致拉平的<span class="bg-yellow-200 px-1 rounded font-bold">纯标杆基准线核证法（Benchmarking）</span>其短期内引发的剧烈休克由于超出诸多企业承载阈值，致使其良性错配纠偏的正向红利尚处深度酝酿或部分阵痛僵持的哑火阶段。</p>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        ${getPdfHtml(26, 30, "六 异质性分析 (表9, 表10等)")}
+                    </div>
+                `
+            },
+            {
+                sectionId: 'conclusion',
+                sectionName: '七 结论与启示',
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-1/2 flex flex-col p-10 lg:p-14 content-scroll overflow-y-auto">
+                            <div class="flex items-center gap-4 mb-6 flex-shrink-0">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex justify-center items-center text-blue-600 font-bold text-lg">07</div>
+                                <h2 class="text-3xl font-bold text-slate-800">结论与政策启示</h2>
+                            </div>
+                            
+                            <div class="flex-grow flex flex-col justify-center max-w-lg space-y-8">
+                                <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden flex-shrink-0">
+                                    <h3 class="text-xl font-bold mb-3 relative z-10 text-blue-100">核心结论重申</h3>
+                                    <p class="text-sm leading-relaxed relative z-10">
+                                        长达十五载的中国A股微观实证史卷雄伟地论证出：具备中国特色的复合式碳排放交易体系不仅是为粗放式增长画上句号、不折不扣奔赴锚定“双碳星空”目标（环境愿景）的最关键的政策抓手。它穿透表面，更为深邃且极富魅力的内涵在于，它实质上悄然且剧烈充当了<span class="bg-yellow-200 px-1 rounded font-bold">击碎深水区制度壁垒垒堑、重度深化并打通底层生产要素市场自主良性配置（资本解绑、人力回流重塑）</span>的先导手术刀，成为了驱动中国宏微观实体经济高质量内核动能重置重启的<span class="bg-yellow-200 px-1 rounded font-bold font-bold text-white text-lg">“总排头兵引擎”与第一动力触点</span>。
+                                    </p>
+                                </div>
+                                
+                                <div>
+                                    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">关键政策启示</h3>
+                                    <div class="space-y-3">
+                                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                            <h4 class="font-bold text-sm text-slate-800 mb-1">深化全国统一碳市场建设</h4>
+                                            <p class="text-slate-600 text-xs">以雷霆万钧之势不折不扣地推进、打通并扩容升级构建一个流动深厚、全行业广覆盖的<span class="bg-yellow-200 px-1 rounded font-bold">统一全国碳交圈体系大底座</span>。毫不动摇地捍卫、夯实和充分敬畏<span class="bg-yellow-200 px-1 rounded font-bold">“市场作为极其稀缺的环境承载容量要素分配与确权最终决定性主宰力量”</span>的根本定位地位，剥离层级干预碎片。</p>
+                                        </div>
+                                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                            <h4 class="font-bold text-sm text-slate-800 mb-1">优化配额分配机制</h4>
+                                            <p class="text-slate-600 text-xs">精准解构和剥离长期存在的不合理宽泛“大锅饭”历史馈散法。监管层亟须以科学审慎、平稳断奶的节奏进程，<span class="bg-yellow-200 px-1 rounded font-bold">坚定逐步剥离并大幅抬升带有刚性强纪律属性的公允有偿配额竞标（或拍卖）硬杠杆比例</span>，为中国微观企业的跨代研发投资战略输送不可被操控、真实裸露、带长效痛感但绝对公平的连续前瞻性刚性价格牵引锚点。</p>
+                                        </div>
+                                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                            <h4 class="font-bold text-sm text-slate-800 mb-1">配套转型金融减负</h4>
+                                            <p class="text-slate-600 text-xs">政策推演亦不应回避转型的切肤阵痛成本。宏观当局尤须紧密随行<span class="bg-yellow-200 px-1 rounded font-bold">适配精准如“点穴般”的配套降维转型纾困与绿色过渡金融工具包（如低息支持转贷、专项过渡债工具）</span>。需高度紧迫地为受到首波非对称休克高压冲击的特定薄弱群体——特别是对成本极致敏感的底座底层长尾中小民企和背负重型历史冗员存量的重工业制造企业，极其及时地铺垫架构其具有弹缩性的软着陆信贷安全网或柔性资本退缴救助兜底机制。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${getPdfHtml(31, 31, "七 结论与启示")}
+                    </div>
+                `
+            },
+            {
+                sectionId: 'thanks',
+                sectionName: '致谢',
+                content: `
+                    <div class="h-full flex w-full">
+                        <div class="w-full flex flex-col items-center justify-center text-center px-12 relative overflow-hidden bg-white">
+                            <div class="absolute inset-0 z-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PHBhdGggZD0iTTIwLjUgMjBINS41TDIwIDQuNUwzNC41IDIwaC0xNHoiIGZpbGw9IiMzYjgyZjYiIGZpbGwtb3BhY2l0eT0iMC4xIi8+PC9zdmc+')]"></div>
+                            <div class="z-10 max-w-3xl flex flex-col items-center">
+                                <div class="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center mb-8 border border-blue-100 shadow-inner">
+                                    <svg class="w-12 h-12 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+                                    </svg>
+                                </div>
+                                
+                                <h1 class="text-5xl font-bold text-slate-800 mb-6 tracking-wider">感谢倾听与指导！</h1>
+                                <div class="w-16 h-1 bg-blue-500 rounded mb-8"></div>
+                                
+                                <p class="text-xl text-slate-500 mb-12 font-light">敬请批评指正</p>
+                                
+                                <div class="bg-slate-50 border border-slate-100 rounded-xl py-4 px-8 shadow-sm">
+                                    <p class="text-slate-700">汇报人：<span class="font-bold text-xl text-slate-800 ml-2">陈怡郎</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let currentSlideIndex = 0;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavMenu();
+            renderSlides();
+            // Start at the first slide that is NOT a parent title marker
+            let initialIndex = 0;
+            if (slidesData[0].isParent) {
+                while(initialIndex < slidesData.length && slidesData[initialIndex].isParent) initialIndex++;
+            }
+            if(initialIndex >= slidesData.length) initialIndex = 0;
+            currentSlideIndex = initialIndex;
+            
+            updateState();
+            attachEventListeners();
+        });
+
+        function renderNavMenu() {
+            const navMenu = document.getElementById('nav-menu');
+            let html = '';
+            slidesData.forEach((slide, index) => {
+                if (slide.isParent) {
+                    html += `
+                        <div class="nav-parent mt-3 mb-1">
+                            ${slide.sectionName}
+                        </div>
+                    `;
+                } else {
+                    const indentClass = slide.isChild ? 'pl-8' : 'px-6';
+                    html += `
+                        <div class="nav-item flex items-center py-2 ${indentClass}" data-index="${index}">
+                            <div class="w-1.5 h-1.5 rounded-full mr-3 flex-shrink-0 bg-slate-300 indicator transition-colors"></div>
+                            <span class="text-xs font-medium whitespace-nowrap overflow-hidden text-ellipsis">${slide.sectionName}</span>
+                        </div>
+                    `;
+                }
+            });
+            navMenu.innerHTML = html;
+        }
+
+        function renderSlides() {
+            const wrapper = document.getElementById('slides-wrapper');
+            let html = '';
+            slidesData.forEach((slide, index) => {
+                if (!slide.isParent) {
+                    html += `
+                        <div class="slide bg-white" id="slide-${index}">
+                            ${slide.content}
+                        </div>
+                    `;
+                }
+            });
+            wrapper.innerHTML = html;
+        }
+
+        function updateState() {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach((item) => {
+                const index = parseInt(item.getAttribute('data-index'));
+                const indicator = item.querySelector('.indicator');
+                if (index === currentSlideIndex) {
+                    item.classList.add('active');
+                    indicator.classList.replace('bg-slate-300', 'bg-blue-600');
+                    if (item.scrollIntoView && index > 4) {
+                       item.scrollIntoView({behavior: "smooth", block: "nearest"});
+                    }
+                } else {
+                    item.classList.remove('active');
+                    indicator.classList.remove('bg-blue-600');
+                    indicator.classList.add('bg-slate-300');
+                }
+            });
+
+            const slides = document.querySelectorAll('.slide');
+            slides.forEach((slide) => {
+                const slideId = slide.id;
+                const index = parseInt(slideId.replace('slide-', ''));
+                if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                    if (index < currentSlideIndex) {
+                        slide.style.transform = 'translateY(-20px)';
+                    } else {
+                        slide.style.transform = 'translateY(20px)';
+                    }
+                }
+            });
+
+            let prevIdx = currentSlideIndex - 1;
+            while (prevIdx >= 0 && slidesData[prevIdx].isParent) prevIdx--;
+            
+            let nextIdx = currentSlideIndex + 1;
+            while (nextIdx < slidesData.length && slidesData[nextIdx].isParent) nextIdx++;
+
+            document.getElementById('prevBtn').disabled = prevIdx < 0;
+            document.getElementById('nextBtn').disabled = nextIdx >= slidesData.length;
+        }
+
+        function nextSlide() {
+            let nextIdx = currentSlideIndex + 1;
+            while (nextIdx < slidesData.length && slidesData[nextIdx].isParent) nextIdx++;
+            if (nextIdx < slidesData.length) {
+                currentSlideIndex = nextIdx;
+                updateState();
+            }
+        }
+
+        function prevSlide() {
+            let pIdx = currentSlideIndex - 1;
+            while (pIdx >= 0 && slidesData[pIdx].isParent) pIdx--;
+            if (pIdx >= 0) {
+                currentSlideIndex = pIdx;
+                updateState();
+            }
+        }
+
+        function attachEventListeners() {
+            document.getElementById('prevBtn').addEventListener('click', prevSlide);
+            document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    currentSlideIndex = parseInt(e.currentTarget.getAttribute('data-index'));
+                    updateState();
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                    nextSlide();
+                } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                    prevSlide();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
